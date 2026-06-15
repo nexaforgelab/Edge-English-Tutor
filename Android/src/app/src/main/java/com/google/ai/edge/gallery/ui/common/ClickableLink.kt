@@ -17,6 +17,7 @@
 package com.google.ai.edge.gallery.ui.common
 
 import android.os.Bundle
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -41,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import com.google.ai.edge.gallery.firebaseAnalytics
 import com.google.ai.edge.gallery.ui.theme.customColors
 
+private const val TAG = "AGClickableLink"
+
 @Composable
 fun buildTrackableUrlAnnotatedString(url: String, linkText: String): AnnotatedString {
   val uriHandler = LocalUriHandler.current
@@ -58,11 +61,15 @@ fun buildTrackableUrlAnnotatedString(url: String, linkText: String): AnnotatedSt
                 )
             ),
           linkInteractionListener = {
-            uriHandler.openUri(url)
-            firebaseAnalytics?.logEvent(
-              "resource_link_click",
-              Bundle().apply { putString("link_destination", url) },
-            )
+            try {
+              uriHandler.openUri(url)
+              firebaseAnalytics?.logEvent(
+                "resource_link_click",
+                Bundle().apply { putString("link_destination", url) },
+              )
+            } catch (e: Exception) {
+              Log.e(TAG, "Unable to open url: $url", e)
+            }
           },
         )
     ) {

@@ -323,6 +323,36 @@ fun ModelList(
         }
       }
 
+      if (models.isEmpty() && importedModels.isEmpty()) {
+        item(key = "emptyModelList") {
+          Column(
+            modifier =
+              Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 24.dp)
+                .graphicsLayer {
+                  alpha = modelListProgress
+                  translationY = (CONTENT_ANIMATION_OFFSET * (1 - modelListProgress)).toPx()
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Text(
+              "暂无可用模型",
+              color = MaterialTheme.colorScheme.onSurface,
+              style = MaterialTheme.typography.titleMedium,
+              fontWeight = FontWeight.Bold,
+              textAlign = TextAlign.Center,
+            )
+            Text(
+              "请前往模型中心下载推荐模型，或导入本地 .task 模型后开始练习。",
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              style = MaterialTheme.typography.bodyMedium,
+              textAlign = TextAlign.Center,
+            )
+          }
+        }
+      }
+
       // List of models within a task.
       items(items = models) { model ->
         if (model.parentModelName.isNullOrEmpty()) {

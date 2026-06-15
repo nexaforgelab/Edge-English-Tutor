@@ -24,7 +24,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.ai.edge.gallery.AppLifecycleProvider
 import com.google.ai.edge.gallery.BuildConfig
-import com.google.ai.edge.gallery.R
 import com.google.ai.edge.gallery.common.ProjectConfig
 import com.google.ai.edge.gallery.common.SystemPromptHelper
 import com.google.ai.edge.gallery.common.getJsonResponse
@@ -33,7 +32,6 @@ import com.google.ai.edge.gallery.customtasks.common.CustomTask
 import com.google.ai.edge.gallery.data.Accelerator
 import com.google.ai.edge.gallery.data.BuiltInTaskId
 import com.google.ai.edge.gallery.data.Category
-import com.google.ai.edge.gallery.data.CategoryInfo
 import com.google.ai.edge.gallery.data.Config
 import com.google.ai.edge.gallery.data.ConfigKeys
 import com.google.ai.edge.gallery.data.DataStoreRepository
@@ -53,6 +51,7 @@ import com.google.ai.edge.gallery.data.TMP_FILE_EXT
 import com.google.ai.edge.gallery.data.Task
 import com.google.ai.edge.gallery.data.ValueType
 import com.google.ai.edge.gallery.data.createLlmChatConfigs
+import com.google.ai.edge.gallery.english.domain.EnglishTaskIds
 import com.google.ai.edge.gallery.proto.AccessTokenData
 import com.google.ai.edge.gallery.proto.ImportedModel
 import com.google.ai.edge.gallery.proto.Theme
@@ -943,7 +942,15 @@ constructor(
         }
 
         if (modelAllowlist == null) {
-          _uiState.update { it.copy(loadingModelAllowlistError = "Failed to load model list") }
+          val curTasks = getActiveCustomTasks().map { it.task }
+          _uiState.update {
+            it.copy(
+              loadingModelAllowlist = false,
+              loadingModelAllowlistError = "Failed to load model list",
+              tasks = curTasks,
+              tasksByCategory = groupTasksByCategory(tasks = curTasks),
+            )
+          }
           return@launch
         }
 
@@ -996,6 +1003,7 @@ constructor(
           for (taskType in allowedModel.taskTypes) {
             val task = curTasks.find { it.id == taskType }
             task?.models?.add(model)
+            addModelToEnglishTasks(curTasks = curTasks, taskType = taskType, model = model)
 
             if (task?.id == BuiltInTaskId.LLM_TINY_GARDEN) {
               val newConfigs = model.configs.toMutableList()
@@ -1028,7 +1036,7 @@ constructor(
             .copy(
               loadingModelAllowlist = false,
               tasks = curTasks,
-              tasksByCategory = groupTasksByCategory(),
+              tasksByCategory = groupTasksByCategory(tasks = curTasks),
             )
         }
 
@@ -1039,6 +1047,15 @@ constructor(
         checkAICoreModelStatuses()
       } catch (e: Exception) {
         e.printStackTrace()
+        val curTasks = getActiveCustomTasks().map { it.task }
+        _uiState.update {
+          it.copy(
+            loadingModelAllowlist = false,
+            loadingModelAllowlistError = "Failed to load model list",
+            tasks = curTasks,
+            tasksByCategory = groupTasksByCategory(tasks = curTasks),
+          )
+        }
       }
     }
   }
@@ -1087,6 +1104,13 @@ constructor(
         val gson = Gson()
         return gson.fromJson(content, ModelAllowlist::class.java)
       }
+      if (fileName == MODEL_ALLOWLIST_FILENAME) {
+        Log.d(TAG, "Reading bundled model allowlist asset.")
+        val content =
+          context.assets.open(MODEL_ALLOWLIST_FILENAME).bufferedReader().use { it.readText() }
+        val gson = Gson()
+        return gson.fromJson(content, ModelAllowlist::class.java)
+      }
     } catch (e: Exception) {
       Log.e(TAG, "failed to read model allowlist from disk", e)
       return null
@@ -1107,12 +1131,39 @@ constructor(
   }
 
   private fun createEmptyUiState(): ModelManagerUiState {
+    val tasks = getActiveCustomTasks().map { it.task }
     return ModelManagerUiState(
-      tasks = listOf(),
-      tasksByCategory = mapOf(),
+      tasks = tasks,
+      tasksByCategory = groupTasksByCategory(tasks = tasks),
       modelDownloadStatus = mapOf(),
       modelInitializationStatus = mapOf(),
     )
+  }
+
+  private fun addModelToEnglishTasks(curTasks: List<Task>, taskType: String, model: Model) {
+    val englishTaskIds =
+      when (taskType) {
+        BuiltInTaskId.LLM_CHAT,
+        BuiltInTaskId.LLM_PROMPT_LAB ->
+          listOf(
+            EnglishTaskIds.TUTOR_CHAT,
+            EnglishTaskIds.SPEAKING,
+            EnglishTaskIds.GRAMMAR,
+            EnglishTaskIds.VOCABULARY,
+            EnglishTaskIds.LISTENING,
+            EnglishTaskIds.READING,
+            EnglishTaskIds.COURSE_GENERATOR,
+          )
+        BuiltInTaskId.LLM_ASK_IMAGE -> listOf(EnglishTaskIds.IMAGE)
+        BuiltInTaskId.LLM_ASK_AUDIO -> listOf(EnglishTaskIds.SPEAKING, EnglishTaskIds.LISTENING)
+        else -> emptyList()
+      }
+    for (taskId in englishTaskIds) {
+      val task = curTasks.find { it.id == taskId } ?: continue
+      if (task.models.none { it.name == model.name }) {
+        task.models.add(model)
+      }
+    }
   }
 
   private fun createUiState(): ModelManagerUiState {
@@ -1145,8 +1196,16 @@ constructor(
       tasks.get(key = BuiltInTaskId.LLM_CHAT)?.models?.add(model)
       tasks.get(key = BuiltInTaskId.LLM_PROMPT_LAB)?.models?.add(model)
       tasks.get(key = BuiltInTaskId.LLM_AGENT_CHAT)?.models?.add(model)
+      tasks.get(key = EnglishTaskIds.TUTOR_CHAT)?.models?.add(model)
+      tasks.get(key = EnglishTaskIds.SPEAKING)?.models?.add(model)
+      tasks.get(key = EnglishTaskIds.GRAMMAR)?.models?.add(model)
+      tasks.get(key = EnglishTaskIds.VOCABULARY)?.models?.add(model)
+      tasks.get(key = EnglishTaskIds.LISTENING)?.models?.add(model)
+      tasks.get(key = EnglishTaskIds.READING)?.models?.add(model)
+      tasks.get(key = EnglishTaskIds.COURSE_GENERATOR)?.models?.add(model)
       if (model.llmSupportImage) {
         tasks.get(key = BuiltInTaskId.LLM_ASK_IMAGE)?.models?.add(model)
+        tasks.get(key = EnglishTaskIds.IMAGE)?.models?.add(model)
       }
       if (model.llmSupportAudio) {
         tasks.get(key = BuiltInTaskId.LLM_ASK_AUDIO)?.models?.add(model)
@@ -1266,12 +1325,9 @@ constructor(
     return model
   }
 
-  private fun groupTasksByCategory(): Map<String, List<Task>> {
-    val tasks = getActiveCustomTasks().map { it.task }
-
-    val categoryMap: Map<String, CategoryInfo> =
-      tasks.associateBy { it.category.id }.mapValues { it.value.category }
-
+  private fun groupTasksByCategory(
+    tasks: List<Task> = getActiveCustomTasks().map { it.task }
+  ): Map<String, List<Task>> {
     val groupedTasks = tasks.groupBy { it.category.id }
     val groupedSortedTasks: MutableMap<String, List<Task>> = mutableMapOf()
     // Sort the tasks in categories by pre-defined order. Sort other tasks by label.
@@ -1293,11 +1349,7 @@ constructor(
             } else if (indexB != -1) {
               1
             } else {
-              val ca = categoryMap[a.id]!!
-              val cb = categoryMap[b.id]!!
-              val caLabel = getCategoryLabel(context = context, category = ca)
-              val cbLabel = getCategoryLabel(context = context, category = cb)
-              caLabel.compareTo(cbLabel)
+              a.label.compareTo(b.label)
             }
           } else {
             a.label.compareTo(b.label)
@@ -1310,17 +1362,6 @@ constructor(
     }
 
     return groupedSortedTasks
-  }
-
-  private fun getCategoryLabel(context: Context, category: CategoryInfo): String {
-    val stringRes = category.labelStringRes
-    val label = category.label
-    if (stringRes != null) {
-      return context.getString(stringRes)
-    } else if (label != null) {
-      return label
-    }
-    return context.getString(R.string.category_unlabeled)
   }
 
   /**

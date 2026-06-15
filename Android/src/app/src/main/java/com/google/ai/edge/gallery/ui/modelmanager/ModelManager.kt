@@ -26,10 +26,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.google.ai.edge.gallery.GalleryTopAppBar
 import com.google.ai.edge.gallery.data.AppBarAction
@@ -51,24 +47,6 @@ fun ModelManager(
 ) {
   // Set title based on the task.
   val title = task.label
-  // Model count.
-  val modelCount by remember {
-    derivedStateOf {
-      val trigger = task.updateTrigger.value
-      if (trigger >= 0) {
-        task.models.size
-      } else {
-        -1
-      }
-    }
-  }
-
-  // Navigate up when there are no models left.
-  LaunchedEffect(modelCount) {
-    if (modelCount == 0) {
-      navigateUp()
-    }
-  }
 
   // Handle system's edge swipe.
   BackHandler { navigateUp() }

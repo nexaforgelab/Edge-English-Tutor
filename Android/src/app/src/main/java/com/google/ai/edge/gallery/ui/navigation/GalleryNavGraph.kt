@@ -30,12 +30,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -76,13 +72,13 @@ import com.google.ai.edge.gallery.customtasks.common.CustomTaskDataForBuiltinTas
 import com.google.ai.edge.gallery.data.ModelDownloadStatusType
 import com.google.ai.edge.gallery.data.Task
 import com.google.ai.edge.gallery.data.isLegacyTasks
+import com.google.ai.edge.gallery.english.domain.EnglishTaskIds
 import com.google.ai.edge.gallery.firebaseAnalytics
 import com.google.ai.edge.gallery.ui.benchmark.BenchmarkScreen
 import com.google.ai.edge.gallery.ui.common.ErrorDialog
 import com.google.ai.edge.gallery.ui.common.ModelPageAppBar
 import com.google.ai.edge.gallery.ui.common.chat.ModelDownloadStatusInfoPanel
 import com.google.ai.edge.gallery.ui.home.HomeScreen
-import com.google.ai.edge.gallery.ui.home.PromoScreenGm4
 import com.google.ai.edge.gallery.ui.modelmanager.GlobalModelManager
 import com.google.ai.edge.gallery.ui.modelmanager.ModelInitializationStatusType
 import com.google.ai.edge.gallery.ui.modelmanager.ModelManager
@@ -192,65 +188,22 @@ fun GalleryNavHost(
   ) {
     // Home screen.
     composable(route = ROUTE_HOMESCREEN) {
-      // Create a state to trigger PromoScreen fade in animation.
-      val promoId = "gm4"
-      Box(modifier = modifier.fillMaxSize()) {
-        var promoDismissed by remember { mutableStateOf(false) }
-
-        val homeScreenContent: @Composable () -> Unit = {
-          HomeScreen(
-            modelManagerViewModel = modelManagerViewModel,
-            tosViewModel = hiltViewModel(),
-            enableAnimation = enableHomeScreenAnimation,
-            navigateToTaskScreen = { task ->
-              pickedTask = task
-              enableModelListAnimation = true
-              navController.navigate(ROUTE_MODEL_LIST)
-              firebaseAnalytics?.logEvent(
-                GalleryEvent.CAPABILITY_SELECT.id,
-                Bundle().apply { putString("capability_name", task.id) },
-              )
-            },
-            onModelsClicked = { navController.navigate(ROUTE_MODEL_MANAGER) },
-            onNotificationsClicked = { navController.navigate(ROUTE_NOTIFICATIONS) },
-            gm4 = true,
+      HomeScreen(
+        modelManagerViewModel = modelManagerViewModel,
+        tosViewModel = hiltViewModel(),
+        enableAnimation = enableHomeScreenAnimation,
+        navigateToTaskScreen = { task ->
+          pickedTask = task
+          enableModelListAnimation = true
+          navController.navigate(ROUTE_MODEL_LIST)
+          firebaseAnalytics?.logEvent(
+            GalleryEvent.CAPABILITY_SELECT.id,
+            Bundle().apply { putString("capability_name", task.id) },
           )
-        }
-
-        // Show home page directly if promo has been viewed.
-        if (modelManagerViewModel.dataStoreRepository.hasViewedPromo(promoId = promoId)) {
-          homeScreenContent()
-        }
-        // If the promo has not been viewed, show promo screen first.
-        else {
-          AnimatedContent(
-            targetState = promoDismissed,
-            label = "PromoToHome",
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
-          ) { dismissed ->
-            if (dismissed) {
-              homeScreenContent()
-            } else {
-              var startAnimation by remember { mutableStateOf(false) }
-              LaunchedEffect(Unit) {
-                delay(0L)
-                startAnimation = true
-              }
-              AnimatedVisibility(
-                visible = startAnimation,
-                enter = scaleIn(initialScale = 1.05f, animationSpec = tween(durationMillis = 1000)),
-              ) {
-                PromoScreenGm4(
-                  onDismiss = {
-                    modelManagerViewModel.dataStoreRepository.addViewedPromoId(promoId = promoId)
-                    promoDismissed = true
-                  }
-                )
-              }
-            }
-          }
-        }
-      }
+        },
+        onModelsClicked = { navController.navigate(ROUTE_MODEL_MANAGER) },
+        onNotificationsClicked = { navController.navigate(ROUTE_NOTIFICATIONS) },
+      )
     }
 
     // Model list.
@@ -277,14 +230,14 @@ fun GalleryNavHost(
           task = it,
           enableAnimation = enableModelListAnimation,
           onModelClicked = { model ->
-            navController.navigate("$ROUTE_MODEL/${it.id}/${model.name}")
+            navController.navigate("$ROUTE_MODEL/${Uri.encode(it.id)}/${Uri.encode(model.name)}")
           },
           onBenchmarkClicked = { model ->
             firebaseAnalytics?.logEvent(
               GalleryEvent.CAPABILITY_SELECT.id,
               Bundle().apply { putString("capability_name", "benchmark_${model.name}") },
             )
-            navController.navigate("$ROUTE_BENCHMARK/${model.name}")
+            navController.navigate("$ROUTE_BENCHMARK/${Uri.encode(model.name)}")
           },
           navigateUp = {
             enableHomeScreenAnimation = false
@@ -417,14 +370,14 @@ fun GalleryNavHost(
           navController.navigateUp()
         },
         onModelSelected = { task, model ->
-          navController.navigate("$ROUTE_MODEL/${task.id}/${model.name}")
+          navController.navigate("$ROUTE_MODEL/${Uri.encode(task.id)}/${Uri.encode(model.name)}")
         },
         onBenchmarkClicked = { model ->
           firebaseAnalytics?.logEvent(
             GalleryEvent.CAPABILITY_SELECT.id,
             Bundle().apply { putString("capability_name", "benchmark_${model.name}") },
           )
-          navController.navigate("$ROUTE_BENCHMARK/${model.name}")
+          navController.navigate("$ROUTE_BENCHMARK/${Uri.encode(model.name)}")
         },
       )
     }
@@ -468,8 +421,8 @@ fun GalleryNavHost(
     intent.data = null
     val uriStr = data.toString()
     Log.d(TAG, "navigation link clicked: $data")
-    // 1. Precise model deep links: com.google.ai.edge.gallery://model/<taskId>/<modelName>
-    if (uriStr.startsWith("com.google.ai.edge.gallery://model/")) {
+    // 1. Precise model deep links: com.edgeenglish.tutor://model/<taskId>/<modelName>
+    if (uriStr.startsWith("com.edgeenglish.tutor://model/")) {
       if (data.pathSegments.size >= 2) {
         val taskId = data.pathSegments.get(data.pathSegments.size - 2)
         val modelName = data.pathSegments.last()
@@ -477,19 +430,19 @@ fun GalleryNavHost(
         modelManagerViewModel.getModelByName(name = modelName)?.let { model ->
           val route =
             if (!queryStr.isNullOrEmpty()) {
-              "$ROUTE_MODEL/${taskId}/${model.name}?query=${Uri.encode(queryStr)}"
+              "$ROUTE_MODEL/${Uri.encode(taskId)}/${Uri.encode(model.name)}?query=${Uri.encode(queryStr)}"
             } else {
-              "$ROUTE_MODEL/${taskId}/${model.name}"
+              "$ROUTE_MODEL/${Uri.encode(taskId)}/${Uri.encode(model.name)}"
             }
           navController.navigate(route)
         }
       } else {
         Log.e(TAG, "Malformed deep link URI received: $data")
       }
-    } else if (uriStr == "com.google.ai.edge.gallery://global_model_manager") {
+    } else if (uriStr == "com.edgeenglish.tutor://global_model_manager") {
       navController.navigate(ROUTE_MODEL_MANAGER)
     } else {
-      // 2. Dynamic task-level deep links: com.google.ai.edge.gallery://<taskId>
+      // 2. Dynamic task-level deep links: com.edgeenglish.tutor://<taskId>
       val host = data.host
       if (host != null) {
         val queryStr = data.getQueryParameter("query")
@@ -505,9 +458,9 @@ fun GalleryNavHost(
           if (defaultModel != null) {
             val route =
               if (!queryStr.isNullOrEmpty()) {
-                "$ROUTE_MODEL/${task.id}/${defaultModel.name}?query=${Uri.encode(queryStr)}"
+                "$ROUTE_MODEL/${Uri.encode(task.id)}/${Uri.encode(defaultModel.name)}?query=${Uri.encode(queryStr)}"
               } else {
-                "$ROUTE_MODEL/${task.id}/${defaultModel.name}"
+                "$ROUTE_MODEL/${Uri.encode(task.id)}/${Uri.encode(defaultModel.name)}"
               }
             navController.navigate(route)
           } else {
@@ -547,8 +500,9 @@ private fun CustomTaskScreen(
 
   // Initialize model when model/download state changes.
   val curDownloadStatus = modelManagerUiState.modelDownloadStatus[selectedModel.name]
-  LaunchedEffect(curDownloadStatus, selectedModel.name) {
-    if (!navigatingUp) {
+  val skipModelInitialization = task.id == EnglishTaskIds.COURSE_GENERATOR
+  LaunchedEffect(curDownloadStatus, selectedModel.name, skipModelInitialization) {
+    if (!navigatingUp && !skipModelInitialization) {
       if (curDownloadStatus?.status == ModelDownloadStatusType.SUCCEEDED) {
         Log.d(
           TAG,
@@ -633,7 +587,9 @@ private fun CustomTaskScreen(
     ) {
       val curModelDownloadStatus = modelManagerUiState.modelDownloadStatus[selectedModel.name]
       AnimatedContent(
-        targetState = curModelDownloadStatus?.status == ModelDownloadStatusType.SUCCEEDED
+        targetState =
+          skipModelInitialization ||
+            curModelDownloadStatus?.status == ModelDownloadStatusType.SUCCEEDED
       ) { targetState ->
         when (targetState) {
           // Main UI when model is downloaded.

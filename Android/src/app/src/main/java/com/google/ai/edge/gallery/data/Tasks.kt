@@ -21,6 +21,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.google.ai.edge.gallery.R
+import com.google.ai.edge.gallery.english.domain.EnglishTaskIds
 
 /**
  * Data class for a task displayed on the home screen
@@ -151,6 +152,10 @@ private val allLegacyTaskIds: MutableSet<String> =
     BuiltInTaskId.LLM_ASK_IMAGE,
     BuiltInTaskId.LLM_ASK_AUDIO,
     BuiltInTaskId.LLM_AGENT_CHAT,
+    EnglishTaskIds.TUTOR_CHAT,
+    EnglishTaskIds.SPEAKING,
+    EnglishTaskIds.LISTENING,
+    EnglishTaskIds.IMAGE,
   )
 
 fun isLegacyTasks(id: String): Boolean {

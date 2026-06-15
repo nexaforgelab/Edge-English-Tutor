@@ -362,13 +362,13 @@ fun ChatView(
           Box {
             val curModelDownloadStatus = modelManagerUiState.modelDownloadStatus[selectedModel.name]
 
-            composableBelowMessageList(selectedModel)
-
             Column(
               modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)
             ) {
+              composableBelowMessageList(selectedModel)
               AnimatedContent(
-                targetState = curModelDownloadStatus?.status == ModelDownloadStatusType.SUCCEEDED
+                targetState = curModelDownloadStatus?.status == ModelDownloadStatusType.SUCCEEDED,
+                modifier = Modifier.weight(1f),
               ) { targetState ->
                 when (targetState) {
                   // Main UI when model is downloaded.

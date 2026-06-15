@@ -26,10 +26,10 @@
   <string name="aicore_image_limit_message" translatable="true">The current model can only support 1 image per chat. To ask about another image, create a new chat.</string>
   <string name="aichat_initializing_title" translatable="true">Initializing model</string>
   <string name="aichat_initializing_content" translatable="true">Sit tight, this can take up to 1 minute</string>
-  <string name="app_intro" translatable="true">Explore a world of amazing on-device models from</string>
-  <string name="app_name" translatable="true">Google AI Edge Gallery</string>
-  <string name="app_name_first_part" translatable="true">Google AI</string>
-  <string name="app_name_second_part" translatable="true">Edge Gallery</string>
+  <string name="app_intro" translatable="true">离线运行的端侧 AI 英语学习工具</string>
+  <string name="app_name" translatable="true">端侧英语教练</string>
+  <string name="app_name_first_part" translatable="true">Edge English</string>
+  <string name="app_name_second_part" translatable="true">Tutor</string>
   <string name="askimage_emptystate_title" translatable="true">Ask Image</string>
   <string name="askimage_emptystate_content" translatable="true">To get started, tap the + below to add an image (max 10 images per chat) and type a prompt to ask a question about it!</string>
   <string name="askimage_emptystate_content_aicore" translatable="true">To get started, tap the + below to add an image (max 1 image per chat) and type a prompt to ask a question about it!</string>
@@ -44,7 +44,7 @@
   <string name="benchmark_model" translatable="true">Benchmark model</string>
   <string name="benchmark_results" translatable="true">Benchmark results</string>
   <string name="benchmark_no_results" translatable="true">No benchmark results</string>
-  <string name="benchmark_tokens_limit_message" translatable="true">Ensure that the sum of prefill and decode tokens remains under the model\'s maximum token limit (%d vs %d)</string>
+  <string name="benchmark_tokens_limit_message" translatable="true">Ensure that the sum of prefill and decode tokens remains under the model\'s maximum token limit (%1$d vs %2$d)</string>
   <string name="best_overall" translatable="true">Best overall</string>
   <string name="model_list_experimental_label" translatable="true">EXPERIMENTAL</string>
   <string name="cancel" translatable="true">Cancel</string>
@@ -91,8 +91,8 @@
   <string name="downloaded_size" translatable="true">%1$s downloaded</string>
   <string name="drawer_settings_label" translatable="true">Settings</string>
   <string name="drawer_settings_description" translatable="true">Manage application settings</string>
-  <string name="drawer_models_label" translatable="true">Models</string>
-  <string name="drawer_models_description" translatable="true">Browse, try, and benchmark models</string>
+  <string name="drawer_models_label" translatable="true">模型中心</string>
+  <string name="drawer_models_description" translatable="true">下载、删除和切换本地模型</string>
   <string name="drawer_notifications_label" translatable="true">Notifications</string>
   <string name="drawer_notifications_description" translatable="true">View scheduled notifications</string>
   <string name="notifications_title" translatable="true">Notifications</string>
@@ -137,8 +137,8 @@
     <item quantity="other">%d models available</item>
   </plurals>
   <string name="model_list_recommended_models_title" translatable="true">Recommended models</string>
-  <string name="model_manager" translatable="true">Model Manager</string>
-  <string name="model_manager_select_task_title" translatable="true">Select a use case to try</string>
+  <string name="model_manager" translatable="true">模型中心</string>
+  <string name="model_manager_select_task_title" translatable="true">选择学习场景</string>
   <string name="model_not_downloaded_msg" translatable="true">Model not downloaded yet</string>
   <string name="name" translatable="true">Name</string>
   <string name="no_cutouts_collected" translatable="true">No cutouts collected</string>
@@ -187,7 +187,7 @@
   <string name="test" translatable="true">Test</string>
   <string name="text_image_generation_text_field_placeholder" translatable="true">Type prompt…</string>
   <string name="text_input_placeholder_llm_chat" translatable="true">Type prompt…</string>
-  <string name="tos_dialog_title_app" translatable="true">Welcome to Google AI Edge Gallery</string>
+  <string name="tos_dialog_title_app" translatable="true">欢迎使用端侧英语教练</string>
   <string name="tos_dialog_title_gemma" translatable="true">Gemma Terms of Use</string>
   <string name="tos_dialog_accept_and_continue_button_label" translatable="true">Accept &amp; continue</string>
   <string name="tos_dialog_agree_and_continue_button_label" translatable="true">Agree &amp; continue</string>
@@ -246,8 +246,8 @@
   <string name="mobile_actions_challenge_load_model" translatable="true">Load Model</string>
 
   <!-- Strings for skills -->
-  <string name="aichat_emptystate_title" translatable="true">AI Chat</string>
-  <string name="aichat_emptystate_content" translatable="true">Chat with on-device large language models.</string>
+  <string name="aichat_emptystate_title" translatable="true">AI 英语教练</string>
+  <string name="aichat_emptystate_content" translatable="true">用本地模型练习表达、纠错和扩展词汇。</string>
   <string name="add_script" translatable="true">Add script</string>
   <string name="add_default_script" translatable="true">Add default script</string>
   <string name="add_skill" translatable="true">Add skill</string>
@@ -340,7 +340,7 @@
   <string name="mcp_tool_revoke_permission_content" translatable="true">Are you sure you want to revoke permission to automatically call this tool?</string>
   <string name="manage_mcp_servers" translatable="true">Manage MCP servers</string>
   <string name="add_mcp_server" translatable="true">Add MCP server</string>
-  <string name="learn_more_about_mcp" translatable="true">Learn more about MCP in Google AI Edge Gallery</string>
+  <string name="learn_more_about_mcp" translatable="true">Learn more about MCP tools</string>
   <string name="learn_more_about_mcp_short" translatable="true">Learn more</string>
   <string name="search_mcp_server" translatable="true">Search for an MCP server</string>
   <plurals name="mcp_servers_count" translatable="true">

@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.ui.modelmanager
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -55,6 +56,7 @@ import com.google.ai.edge.gallery.R
 import com.google.ai.edge.gallery.ui.theme.customColors
 
 private val BUTTON_PADDING = PaddingValues(start = 8.dp, top = 0.dp, end = 8.dp, bottom = 0.dp)
+private const val TAG = "AGPromoBannerGm4"
 
 @Composable
 fun PromoBannerGm4(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
@@ -105,7 +107,13 @@ fun PromoBannerGm4(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
       ) {
         TextButton(onClick = onDismiss, contentPadding = BUTTON_PADDING) { Text("Dismiss") }
         Button(
-          onClick = { uriHandler.openUri("https://ai.google.dev/gemma") },
+          onClick = {
+            try {
+              uriHandler.openUri("https://ai.google.dev/gemma")
+            } catch (e: Exception) {
+              Log.e(TAG, "Unable to open Gemma promo url", e)
+            }
+          },
           modifier = Modifier.padding(start = 8.dp).height(32.dp),
           contentPadding = BUTTON_PADDING,
         ) {

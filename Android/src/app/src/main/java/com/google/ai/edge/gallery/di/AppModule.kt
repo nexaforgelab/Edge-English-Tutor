@@ -21,6 +21,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
 import androidx.datastore.dataStoreFile
+import androidx.room.Room
 import com.google.ai.edge.gallery.AppLifecycleProvider
 import com.google.ai.edge.gallery.BenchmarkResultsSerializer
 import com.google.ai.edge.gallery.CutoutsSerializer
@@ -32,6 +33,12 @@ import com.google.ai.edge.gallery.data.DataStoreRepository
 import com.google.ai.edge.gallery.data.DefaultDataStoreRepository
 import com.google.ai.edge.gallery.data.DefaultDownloadRepository
 import com.google.ai.edge.gallery.data.DownloadRepository
+import com.google.ai.edge.gallery.english.data.db.EnglishLearningDao
+import com.google.ai.edge.gallery.english.data.db.EnglishLearningDatabase
+import com.google.ai.edge.gallery.english.data.repository.DefaultEnglishLearningRepository
+import com.google.ai.edge.gallery.english.data.repository.EnglishLearningRepository
+import com.google.ai.edge.gallery.english.domain.usecase.EnglishAiService
+import com.google.ai.edge.gallery.english.domain.usecase.OnDeviceEnglishAiService
 import com.google.ai.edge.gallery.proto.BenchmarkResults
 import com.google.ai.edge.gallery.proto.CutoutCollection
 import com.google.ai.edge.gallery.proto.Settings
@@ -189,5 +196,37 @@ internal object AppModule {
   @Singleton
   fun provideMoshi(): Moshi {
     return Moshi.Builder().build()
+  }
+
+  @Provides
+  @Singleton
+  fun provideEnglishLearningDatabase(@ApplicationContext context: Context): EnglishLearningDatabase {
+    return Room.databaseBuilder(
+        context,
+        EnglishLearningDatabase::class.java,
+        "edge_english_tutor.db",
+      )
+      .fallbackToDestructiveMigration(false)
+      .build()
+  }
+
+  @Provides
+  @Singleton
+  fun provideEnglishLearningDao(database: EnglishLearningDatabase): EnglishLearningDao {
+    return database.englishLearningDao()
+  }
+
+  @Provides
+  @Singleton
+  fun provideEnglishLearningRepository(
+    repository: DefaultEnglishLearningRepository
+  ): EnglishLearningRepository {
+    return repository
+  }
+
+  @Provides
+  @Singleton
+  fun provideEnglishAiService(service: OnDeviceEnglishAiService): EnglishAiService {
+    return service
   }
 }

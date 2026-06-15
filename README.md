@@ -1,87 +1,151 @@
-# Google AI Edge Gallery ✨
+# 端侧英语教练 / Edge English Tutor
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/google-ai-edge/gallery)](https://github.com/google-ai-edge/gallery/releases)
+端侧英语教练是一款基于端侧大模型的 Android 英语学习 App。用户可以在手机上下载合适的本地模型，然后离线进行 AI 英语陪练、语法纠错、单词记忆、阅读理解、口语练习、听力精听和图片学英语。
 
-**Explore, Experience, and Evaluate the Future of On-Device Generative AI with Google AI Edge.**
+本项目基于 Apache-2.0 开源项目 `google-ai-edge/gallery` 二次开发，保留上游 License、模型下载、模型管理、本地推理、Chat、Ask Image、Ask Audio、Prompt Lab、Agent Skills 等基础能力。产品品牌、首页、导航、学习 Domain 层和本地学习数据已改造为 Edge English Tutor，不代表 Google 官方应用。
 
-AI Edge Gallery is the premier destination for running the world's most powerful open-source Large Language Models (LLMs) on your mobile device. Experience high-performance Generative AI directly on your hardware—fully offline, private, and lightning-fast.
+## 核心功能
 
-**Now Featuring: Gemma 4**
+- 首页 Dashboard：今日学习目标、学习统计、推荐任务、当前模型状态。
+- AI 英语教练：复用本地 LLM Chat，支持自由聊天、中文解释、全英文沉浸、老师、外教、面试官、商务英语和旅行英语模式。
+- 语法纠错：输入英文句子或段落，输出修正、错误分析、自然表达和练习题。
+- 单词记忆：添加单词，使用本地模型生成释义、例句、搭配、近义词和记忆提示。
+- 阅读理解：粘贴英文文章，生成难度、摘要、生词表、长难句和阅读题。
+- 口语陪练：用文本模拟口语回答，按场景给出改写、评分和追问。
+- 听力精听：复用原音频 Chat 能力，支持音频输入能力模型；普通文本模型可粘贴英文转写。
+- 图片学英语：复用原图片 Chat 能力，支持图片输入能力模型。
+- 模型中心：复用模型下载、删除、导入、Benchmark 和 Hugging Face 授权能力。
+- 单词本：支持本地搜索、收藏、复习状态、删除和 CSV 导出。
+- 我的：学习统计、学习历史、历史收藏、本地数据说明、开源许可入口。
 
-The latest version brings official support for the newly released Gemma 4 family. As the centerpiece of this release, Gemma 4 allows you to test the cutting edge of on-device AI. Experience advanced reasoning, logic, and creative capabilities without ever sending your data to a server.
+## 技术架构
 
+- Kotlin + Jetpack Compose + Material 3
+- ViewModel + StateFlow + Coroutine
+- Hilt 依赖注入
+- Room 保存学习历史、单词、口语记录和学习统计
+- DataStore 继续保存上游设置、模型导入、聊天历史等数据
+- LiteRT-LM / MediaPipe / AICore 相关能力沿用上游项目
+- WorkManager 继续负责模型下载
 
-| **Install the app today from Google Play** | **Install the app today from App Store** | **Download for macOS** |
-| :--- | :--- | :--- |
-| <a href='https://play.google.com/store/apps/details?id=com.google.ai.edge.gallery'><img alt='Get it on Google Play' height="120" src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png'/></a> | <a href="https://apps.apple.com/us/app/google-ai-edge-gallery/id6749645337?itscg=30200&itsct=apps_box_badge&mttnsubad=6749645337" style="display: inline-block;"> <img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us?releaseDate=1771977600" alt="Download on the App Store" style="width: 244px; height: 88px; vertical-align: middle; object-fit: contain;" /></a> | <a href="https://dl.google.com/google-ai-edge-gallery/macos/dmg/GoogleAIEdgeGallery-0.1.0.dmg"><img alt='Download for macOS' width="257" height="97" src="https://github.com/user-attachments/assets/29c70795-93b3-4e8b-8752-0cad4e413182" /></a> |
+新增英语学习模块位于：
 
-For users without Google Play access, install the apk from the [**latest release**](https://github.com/google-ai-edge/gallery/releases/latest/)
+```text
+Android/src/app/src/main/java/com/google/ai/edge/gallery/english/
+  data/db/
+  data/repository/
+  domain/
+  domain/usecase/
+  prompts/
+  ui/common/
+  ui/tasks/
+```
 
+审计记录见 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md)。
 
-## App Preview
+## 本地构建
 
-<img width="480" alt="01" src="https://github.com/user-attachments/assets/a809ad78-aef4-4169-91ee-de7213cbb3bd" />
-<img width="480" alt="02" src="https://github.com/user-attachments/assets/1effd10d-f45a-4f7b-9435-f50f1bdd36b6" />
-<img width="480" alt="03" src="https://github.com/user-attachments/assets/e5089e41-2c18-4fbe-9011-ebe9e5a02044" />
-<img width="480" alt="04" src="https://github.com/user-attachments/assets/0f39d3ed-7403-4606-a7c6-b2c7e51ba6c1" />
-<img width="480" alt="05" src="https://github.com/user-attachments/assets/8c229e96-b598-4735-9f60-e96907e1d5d5" />
-<img width="480" alt="06" src="https://github.com/user-attachments/assets/ac9fb77b-81de-4197-9ed3-f6fe58290b3e" />
-<img width="480" alt="07" src="https://github.com/user-attachments/assets/bc86ba07-2eaf-49b1-980f-8a87a85c596f" />
-<img width="480" alt="08" src="https://github.com/user-attachments/assets/061564ed-030f-4630-810b-13a7863fce4c" />
+Android 工程位于 `Android/src`。
 
-## ✨ Core Features
+```bash
+cd Android/src
+./gradlew clean
+./gradlew assembleDebug
+```
 
-* **Agent Skills**: Transform your LLM from a conversationalist into a proactive assistant. Use the Agent Skills tile to augment model capabilities with tools like Wikipedia for fact-grounding, interactive maps, and rich visual summary cards. You can even load modular skills from a URL or browse community contributions on GitHub Discussions.
+最低系统版本沿用上游项目：Android 12+。
 
-* **AI Chat with Thinking Mode**: Engage in fluid, multi-turn conversations and toggle the new Thinking Mode to peek "under the hood." This feature allows you to see the model’s step-by-step reasoning process, which is perfect for understanding complex problem-solving. Note: Thinking Mode currently works with supported models, starting with the Gemma 4 family.
+## Hugging Face Developer Application 配置
 
-* **Ask Image**: Use multimodal power to identify objects, solve visual puzzles, or get detailed descriptions using your device’s camera or photo gallery.
+模型下载功能需要配置自己的 Hugging Face OAuth 应用，不要提交个人 Token 或密钥。
 
-* **Audio Scribe**: Transcribe and translate voice recordings into text in real-time using high-efficiency on-device language models.
+1. 在 Hugging Face 创建 Developer Application。
+2. 修改 `Android/src/app/src/main/java/com/google/ai/edge/gallery/common/ProjectConfig.kt`：
+   - `clientId`
+   - `redirectUri`
+3. 修改 `Android/src/app/build.gradle.kts`：
+   - `manifestPlaceholders["appAuthRedirectScheme"]`
+4. Redirect URI 的 scheme 需要和 `appAuthRedirectScheme` 一致。
 
-* **Prompt Lab**: A dedicated workspace to test different prompts and single-turn use cases with granular control over model parameters like temperature and top-k.
+## 模型下载说明
 
-* **Mobile Actions**: Unlock offline device controls and automated tasks powered entirely by a finetune of FunctionGemma 270m.
+模型列表来自上游 allowlist 和本地缓存。模型中心支持：
 
-* **Tiny Garden**: A fun, experimental mini-game that uses natural language to plant and harvest a virtual garden using a finetune of FunctionGemma 270m.
+- 推荐模型展示
+- 下载 / 删除
+- 导入本地模型
+- Hugging Face 授权下载 gated model
+- Benchmark 入口
+- 设置默认英语学习模型
 
-* **Model Management & Benchmark**: Gallery is a flexible sandbox for a wide variety of open-source models. Easily download models from the list or load your own custom models. Manage your model library effortlessly and run benchmark tests to understand exactly how each model performs on your specific hardware.
+普通学习功能在模型下载后可离线运行。
 
-* **100% On-Device Privacy**: All model inferences happen directly on your device hardware. No internet is required, ensuring total privacy for your prompts, images, and sensitive data.
+## 隐私说明
 
-## 🏁 Get Started in Minutes!
+- 学习输入、AI 输出、单词本和统计默认保存在本机 Room 数据库。
+- 本地推理不会把用户学习内容上传到服务器。
+- 网络只用于模型下载、Hugging Face 授权和可选的模型列表更新。
+- 本项目不硬编码 Hugging Face Token 或个人密钥。
 
-1. **Check OS Requirement**: Android 12 and up, and iOS 17 and up.
-2.  **Download the App:**
-    - Install the app from [Google Play](https://play.google.com/store/apps/details?id=com.google.ai.edge.gallery) or [App Store](https://apps.apple.com/us/app/google-ai-edge-gallery/id6749645337).
-    - For users without Google Play access: install the apk from the [**latest release**](https://github.com/google-ai-edge/gallery/releases/latest/)
-3.  **Install & Explore:** For detailed installation instructions (including for corporate devices) and a full user guide, head over to our [**Project Wiki**](https://github.com/google-ai-edge/gallery/wiki)!
+## MVP 状态
 
-## 🛠️ Technology Highlights
+已实现：
 
-*   **Google AI Edge:** Core APIs and tools for on-device ML.
-*   **LiteRT:** Lightweight runtime for optimized model execution.
-*   **Hugging Face Integration:** For model discovery and download.
+- 品牌名、applicationId、主题色和图标占位改造
+- 英语学习 Dashboard 和底部导航
+- 英语学习任务注册
+- 复用模型下载、删除、导入、初始化与推理能力
+- AI 英语教练 Chat
+- 语法纠错
+- 单词卡生成与本地保存
+- 阅读理解
+- 口语场景练习
+- 听力音频/文本精听包装
+- 图片学英语包装
+- 学习历史、历史收藏、单词本、单词搜索、复习状态、CSV 导出、学习统计
+- 开源许可入口
 
-## ⌨️ Development
+暂缓：
 
-Check out the [development notes](DEVELOPMENT.md) for instructions about how to build the app locally.
+- 真正的发音打分
+- 复杂 SRS 复习算法和复习提醒
+- 云同步、账号、付费系统
+- 完整课程体系
 
-## 🤝 Feedback
+## Roadmap
 
-This is an **experimental Beta release**, and your input is crucial!
+### V1.1
 
-*   🐞 **Found a bug?** [Report it here!](https://github.com/google-ai-edge/gallery/issues/new?assignees=&labels=bug&template=bug_report.md&title=%5BBUG%5D)
-*   💡 **Have an idea?** [Suggest a feature!](https://github.com/google-ai-edge/gallery/issues/new?assignees=&labels=enhancement&template=feature_request.md&title=%5BFEATURE%5D)
+- 口语录音转写和发音评分
+- 听力材料导入体验精修
+- 图片学英语结果结构化卡片
+- 更多情景对话脚本
+- 单词复习提醒
 
-## 📄 License
+### V1.2
 
-Licensed under the Apache License, Version 2.0. See the [LICENSE](LICENSE) file for details.
+- SRS 记忆算法
+- 雅思口语专项
+- 商务英语专项
+- 学习计划生成
+- 每日自动任务
 
-## 🔗 Useful Links
+### V1.3
 
-*   [**Project Wiki (Detailed Guides)**](https://github.com/google-ai-edge/gallery/wiki)
-*   [Hugging Face LiteRT Community](https://huggingface.co/litert-community)
-*   [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM)
-*   [Google AI Edge Documentation](https://ai.google.dev/edge)
+- 本地 RAG 知识库
+- 用户导入教材
+- 自定义 Prompt 模板
+- 更完整的学习数据导出
+- 多设备同步，可选
+
+### V2.0
+
+- iOS 版本
+- macOS 版本
+- 课程市场
+- 本地模型推荐系统
+- 付费高级功能
+
+## 开源许可
+
+本项目保留上游 Apache License, Version 2.0。详情见 [LICENSE](LICENSE)。
